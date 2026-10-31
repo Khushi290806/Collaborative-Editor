@@ -1,4 +1,5 @@
 import "./App.css";
+import "./monacoSetup";
 import { Editor } from "@monaco-editor/react";
 import { MonacoBinding } from "y-monaco";
 import { useRef, useMemo, useState, useEffect } from "react";
@@ -7,6 +8,7 @@ import { SocketIOProvider } from "y-socket.io";
 
 function App() {
   const editorRef = useRef(null);
+  const bindingRef = useRef(null);
   const [username, setUsername] = useState(() => {
     return new URLSearchParams(window.location.search).get("username") || "";
   });
@@ -18,13 +20,24 @@ function App() {
 
   const handleMount = (editor) => {
     editorRef.current = editor;
+    bindingRef.current?.destroy();
 
-    new MonacoBinding(
-      yText,
-      editorRef.current.getModel(),
-      new Set([editorRef.current]),
-    );
+    const model = editor.getModel();
+    if (!model) {
+      bindingRef.current = null;
+      return;
+    }
+
+    bindingRef.current = new MonacoBinding(yText, model, new Set([editor]));
   };
+
+  useEffect(() => {
+    return () => {
+      bindingRef.current?.destroy();
+      bindingRef.current = null;
+      editorRef.current = null;
+    };
+  }, []);
 
   const handleJoin = (e) => {
     e.preventDefault();
