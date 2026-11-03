@@ -47,12 +47,11 @@ function App() {
 
   useEffect(() => {
     if (username) {
-      const provider = new SocketIOProvider(
-        "http://localhost:3000",
-        "monaco",
-        ydoc,
-        { autoconnect: true },
-      );
+      const SOCKET_URL =
+        import.meta.env.VITE_SOCKET_URL || "http://localhost:3000";
+      const provider = new SocketIOProvider(SOCKET_URL, "monaco", ydoc, {
+        autoconnect: true,
+      });
 
       provider.awareness.setLocalStateField("user", { username });
 

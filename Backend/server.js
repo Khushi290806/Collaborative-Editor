@@ -14,7 +14,7 @@ const contentSecurityPolicy = [
   "script-src 'self' 'unsafe-eval'",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
-  "connect-src 'self' http://localhost:3000 ws://localhost:3000 http://localhost:5173 ws://localhost:5173",
+  "connect-src 'self' http://localhost:3000 ws://localhost:3000 http://localhost:5173 ws://localhost:5173 https: wss:",
   "img-src 'self' data: blob:",
   "worker-src 'self' blob:",
 ].join("; ");
@@ -52,6 +52,6 @@ app.get(/.*/, (req, res) => {
   res.sendFile(path.join(publicPath, "index.html"));
 });
 
-httpServer.listen(port, () => {
+httpServer.listen(port, "0.0.0.0", () => {
   console.log(`Server is running at port ${port}.`);
 });
